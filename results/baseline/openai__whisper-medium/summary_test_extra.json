@@ -1,0 +1,25 @@
+{
+ "dialogue": {
+  "cer": 38.7,
+  "n": 702,
+  "ref_chars": 53370,
+  "overlong": 7,
+  "cer_wo_overlong": 32.42
+ },
+ "all": {
+  "cer": 38.7,
+  "n": 702,
+  "ref_chars": 53370,
+  "overlong": 7,
+  "cer_wo_overlong": 32.42
+ },
+ "_meta": {
+  "model": "openai/whisper-medium",
+  "split": "test_extra",
+  "seconds": 332.7,
+  "num_beams": 1,
+  "limit": 0,
+  "tokens_per_sec": 0,
+  "no_repeat_ngram_size": 0
+ }
+}

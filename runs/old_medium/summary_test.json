@@ -1,0 +1,42 @@
+{
+ "read": {
+  "cer": 26.75,
+  "n": 712,
+  "ref_chars": 7999,
+  "overlong": 0,
+  "cer_wo_overlong": 26.75
+ },
+ "all": {
+  "cer": 17.56,
+  "n": 1021,
+  "ref_chars": 23588,
+  "overlong": 0,
+  "cer_wo_overlong": 17.56
+ },
+ "answer": {
+  "cer": 10.57,
+  "n": 215,
+  "ref_chars": 9955,
+  "overlong": 0,
+  "cer_wo_overlong": 10.57
+ },
+ "dialogue": {
+  "cer": 16.84,
+  "n": 94,
+  "ref_chars": 5634,
+  "overlong": 0,
+  "cer_wo_overlong": 16.84
+ },
+ "_meta": {
+  "model": "openai/whisper-medium",
+  "lora": false,
+  "epochs": 8,
+  "lr": 1e-05,
+  "batch_size": 16,
+  "train_seconds": 6505.9,
+  "params_total_M": 763.9,
+  "params_trainable_M": 762.3,
+  "tokens_per_sec": 0,
+  "smoke": false
+ }
+}

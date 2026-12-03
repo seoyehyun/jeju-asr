@@ -1,0 +1,39 @@
+{
+ "read": {
+  "cer": 41.63,
+  "n": 712,
+  "ref_chars": 7999,
+  "overlong": 0,
+  "cer_wo_overlong": 41.63
+ },
+ "all": {
+  "cer": 37.32,
+  "n": 1021,
+  "ref_chars": 23588,
+  "overlong": 0,
+  "cer_wo_overlong": 37.32
+ },
+ "answer": {
+  "cer": 33.94,
+  "n": 215,
+  "ref_chars": 9955,
+  "overlong": 0,
+  "cer_wo_overlong": 33.94
+ },
+ "dialogue": {
+  "cer": 37.18,
+  "n": 94,
+  "ref_chars": 5634,
+  "overlong": 0,
+  "cer_wo_overlong": 37.18
+ },
+ "_meta": {
+  "model": "rlaorrn/jeju_stt_v2",
+  "split": "test",
+  "seconds": 71.7,
+  "num_beams": 1,
+  "limit": 0,
+  "tokens_per_sec": 0,
+  "no_repeat_ngram_size": 0
+ }
+}

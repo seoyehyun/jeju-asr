@@ -1,0 +1,21 @@
+{
+ "dialogue": {
+  "cer": 16.01,
+  "n": 702,
+  "ref_chars": 53370,
+  "overlong": 0,
+  "cer_wo_overlong": 16.01
+ },
+ "all": {
+  "cer": 16.01,
+  "n": 702,
+  "ref_chars": 53370,
+  "overlong": 0,
+  "cer_wo_overlong": 16.01
+ },
+ "_meta": {
+  "model": "/root/models/large_lora_old/final",
+  "split": "test_extra",
+  "tokens_per_sec": 0
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "read": {
+  "cer": 85.16,
+  "n": 712,
+  "ref_chars": 7999
+ },
+ "all": {
+  "cer": 56.31,
+  "n": 1021,
+  "ref_chars": 23588
+ },
+ "answer": {
+  "cer": 32.53,
+  "n": 215,
+  "ref_chars": 9955
+ },
+ "dialogue": {
+  "cer": 57.37,
+  "n": 94,
+  "ref_chars": 5634
+ },
+ "_meta": {
+  "model": "openai/whisper-small",
+  "split": "test",
+  "seconds": 81.5,
+  "num_beams": 1,
+  "limit": 0
+ }
+}

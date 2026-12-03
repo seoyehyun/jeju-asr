@@ -1,0 +1,10 @@
+# GPU 학습: torch 2.3.1 (CUDA 12.1) 환경에서 검증. 최신 transformers 는 torch>=2.6 을 요구하므로 아래 버전으로 고정.
+# CPU 로 데모만 돌릴 때는 torch 2.x CPU 빌드면 된다.
+transformers==4.46.3
+accelerate
+numpy<2
+peft==0.13.2      # LoRA (large-v3)
+gradio            # 웹 데모 (app.py)
+# 선택: app.py 의 번역 기능 (API 키가 있을 때만 사용)
+# anthropic
+# openai

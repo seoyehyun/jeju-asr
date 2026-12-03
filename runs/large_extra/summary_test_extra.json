@@ -1,0 +1,28 @@
+{
+ "dialogue": {
+  "cer": 12.46,
+  "n": 702,
+  "ref_chars": 53370,
+  "overlong": 0,
+  "cer_wo_overlong": 12.46
+ },
+ "all": {
+  "cer": 12.46,
+  "n": 702,
+  "ref_chars": 53370,
+  "overlong": 0,
+  "cer_wo_overlong": 12.46
+ },
+ "_meta": {
+  "model": "openai/whisper-large-v3",
+  "lora": true,
+  "epochs": 4.0,
+  "lr": 0.0002,
+  "batch_size": 16,
+  "train_seconds": 16106.5,
+  "params_total_M": 1601.2,
+  "params_trainable_M": 57.7,
+  "tokens_per_sec": 0,
+  "smoke": false
+ }
+}
