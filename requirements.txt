@@ -1,10 +1,7 @@
-# GPU 학습: torch 2.3.1 (CUDA 12.1) 환경에서 검증. 최신 transformers 는 torch>=2.6 을 요구하므로 아래 버전으로 고정.
-# CPU 로 데모만 돌릴 때는 torch 2.x CPU 빌드면 된다.
+# torch/torchvision은 Vessl의 PyTorch 2.3.1 이미지에 이미 들어 있는 것을 사용 (재설치하지 말 것)
+# 최신 transformers는 torch>=2.6을 요구하므로 2.3.1과 맞는 버전으로 고정
 transformers==4.46.3
 accelerate
 numpy<2
-peft==0.13.2      # LoRA (large-v3)
-gradio            # 웹 데모 (app.py)
-# 선택: app.py 의 번역 기능 (API 키가 있을 때만 사용)
-# anthropic
-# openai
+faster-whisper   # realtime_asr.py (실시간 받아쓰기, CPU int8)
+gradio           # app.py / realtime_asr.py --ui

@@ -7,7 +7,7 @@
 #
 # 사전 준비:
 #   pip install "peft==0.13.2"                      # large LoRA 학습/평가에 필요
-#   python3 split_extra_test.py                     # test_extra 가 아직 없다면 (이미 했으면 생략)
+#   python3 data_tools/split_extra_test.py                     # test_extra 가 아직 없다면 (이미 했으면 생략)
 #   예전 large LoRA 어댑터를 ~/models/large_lora_old/final 에 올려 둘 것 (222MB, 3단계에서 사용)
 #
 # 단계 (예상 시간은 small 이 추가 데이터로 1.86배 늘었던 것을 적용한 추정치):
@@ -37,7 +37,7 @@ step large_extra python3 train_whisper.py --model openai/whisper-large-v3 --lora
 
 # 2) 예전 large LoRA(추가 데이터 없이 학습)를 test_extra 로 평가
 if [ -f "$HOME/models/large_lora_old/final/adapter_model.safetensors" ]; then
-    step large_base_eval python3 eval_model.py --model "$HOME/models/large_lora_old/final" \
+    step large_base_eval python3 eval_tools/eval_model.py --model "$HOME/models/large_lora_old/final" \
         --splits test_extra --out /root/runs/large_base_eval
 else
     echo "건너뜀: ~/models/large_lora_old/final 에 어댑터가 없음 (2단계)"

@@ -22,6 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
+from augment import NOISY_CONDITIONS, load_noise_files
 from eval_baseline import load_wav, norm_for_cer, edit_distance, summarize
 
 HERE = Path(__file__).resolve().parent
@@ -40,9 +41,10 @@ def subsample(rows, n):
 
 
 class JejuDataset:
-    def __init__(self, rows, data_dir, processor):
+    def __init__(self, rows, data_dir, processor, aug=False, noise_clips=None, p_noise=0.8):
         self.rows, self.data_dir, self.processor = rows, data_dir, processor
         self.tok = processor.tokenizer
+        self.aug, self.noise_clips, self.p_noise = aug, noise_clips, p_noise
 
     def __len__(self):
         return len(self.rows)
@@ -50,6 +52,9 @@ class JejuDataset:
     def __getitem__(self, i):
         r = self.rows[i]
         audio = load_wav(self.data_dir / r["audio"])
+        if self.aug:  # 학습 때만: 매번 다른 잡음/음량/울림 (워커마다 독립된 난수)
+            from augment import augment
+            audio = augment(audio, np.random.default_rng(), self.p_noise, self.noise_clips)
         feats = self.processor.feature_extractor(audio, sampling_rate=16000).input_features[0]
         labels = self.tok(r["text"]).input_ids  # <sot><ko><transcribe><notimestamps> ... <eot>
         return {"input_features": feats, "labels": labels}
@@ -70,7 +75,7 @@ class Collator:
         return {"input_features": feats, "labels": labels}
 
 
-def transcribe(model, processor, rows, data_dir, device, batch_size=16, tokens_per_sec=0.0):
+def transcribe(model, processor, rows, data_dir, device, batch_size=16, tokens_per_sec=0.0, noisy_k=None):
     """rows 를 전사. 길이순 배치. tokens_per_sec>0 이면 반복 환각 억제를 위해 생성 길이 제한."""
     import torch
     order = sorted(range(len(rows)), key=lambda i: rows[i]["duration"])
@@ -79,6 +84,9 @@ def transcribe(model, processor, rows, data_dir, device, batch_size=16, tokens_p
     for s in range(0, len(order), batch_size):
         idx = order[s:s + batch_size]
         audios = [load_wav(data_dir / rows[i]["audio"]) for i in idx]
+        if noisy_k is not None:  # 평가용 고정 잡음 (augment.NOISY_CONDITIONS 의 noisy_k 번째)
+            from augment import noisy_version
+            audios = [noisy_version(a, rows[i]["id"], noisy_k) for a, i in zip(audios, idx)]
         feats = processor.feature_extractor(audios, sampling_rate=16000, return_tensors="pt").input_features.to(device)
         max_new = 440
         if tokens_per_sec > 0:
@@ -107,6 +115,10 @@ def main():
                          "기존 test 는 그대로 평가하고 preds_<이름>.jsonl / summary_<이름>.json 을 추가로 저장")
     ap.add_argument("--eval-samples", type=int, default=300, help="학습 중 평가에 쓰는 val 샘플 수 (0=전체)")
     ap.add_argument("--spec-augment", action="store_true", help="SpecAugment 켜기 (mask_time_prob=0.05)")
+    ap.add_argument("--aug", action="store_true", help="학습 음성에 마이크 환경 증강 (잡음/음량/울림/대역제한, augment.py)")
+    ap.add_argument("--aug-p", type=float, default=0.8, help="증강 시 잡음을 섞을 확률")
+    ap.add_argument("--noise-dir", type=Path, default=None, help="실제 잡음 wav 폴더 (선택). 합성 잡음과 절반씩 섞어 사용")
+    ap.add_argument("--eval-noisy", action="store_true", help="최종 평가에 test 의 고정 잡음 버전 4조건을 추가 (모델 전/후 비교용)")
     ap.add_argument("--lora", action="store_true", help="LoRA 학습 (peft 필요). large-v3용")
     ap.add_argument("--lora-r", type=int, default=32)
     ap.add_argument("--grad-ckpt", action="store_true", help="gradient checkpointing (메모리 절약)")
@@ -214,7 +226,9 @@ def main():
     )
     trainer = Seq2SeqTrainer(
         model=model, args=targs,
-        train_dataset=JejuDataset(train_rows, args.data, processor),
+        train_dataset=JejuDataset(train_rows, args.data, processor, aug=args.aug,
+                                  noise_clips=load_noise_files(args.noise_dir) if args.aug and args.noise_dir else None,
+                                  p_noise=args.aug_p),
         eval_dataset=JejuDataset(eval_rows, args.data, processor),
         data_collator=Collator(processor, start_id),
         compute_metrics=compute_metrics,
@@ -233,8 +247,13 @@ def main():
 
     # best 모델을 val 전체와 test 에서 평가 (test 는 여기서 한 번만)
     model = trainer.model.to(device)
-    for split, rows in (("val", val_rows), ("test", test_rows), *extra_tests):
-        hyps = transcribe(model, processor, rows, args.data, device, tokens_per_sec=args.tokens_per_sec)
+    evals = [("val", val_rows, None), ("test", test_rows, None)] + [(n, rs, None) for n, rs in extra_tests]
+    if args.eval_noisy:
+        evals += [(f"test_noisy{k}", test_rows, k) for k in range(len(NOISY_CONDITIONS))]
+    for split, rows, noisy_k in evals:
+        if noisy_k is not None:
+            print(f"[{split}] 조건: {NOISY_CONDITIONS[noisy_k][0]}")
+        hyps = transcribe(model, processor, rows, args.data, device, tokens_per_sec=args.tokens_per_sec, noisy_k=noisy_k)
         preds = [{"id": r["id"], "category": r["category"], "ref": r["text"], "hyp": h} for r, h in zip(rows, hyps)]
         summ = summarize(preds)
         summ["_meta"] = {"model": args.model, "lora": args.lora, "epochs": args.epochs, "lr": args.lr,

@@ -99,11 +99,12 @@ class Transcriber:
 
         self.torch = torch
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
-        model_dir = Path(model_dir)
+        # 폴더가 있으면 로컬 경로, 아니면 Hugging Face 모델 이름(openai/whisper-small 등)으로 그대로 쓴다
+        model_dir = Path(model_dir) if Path(str(model_dir)).exists() else str(model_dir)
         self.processor = WhisperProcessor.from_pretrained(model_dir, language="korean", task="transcribe")
         dtype = torch.float16 if self.device == "cuda" else torch.float32
-        adapter_cfg = model_dir / "adapter_config.json"
-        if adapter_cfg.exists():  # LoRA 어댑터: 기반 모델 + 어댑터를 합쳐 추론 속도를 높인다
+        adapter_cfg = Path(model_dir) / "adapter_config.json" if isinstance(model_dir, Path) else None
+        if adapter_cfg is not None and adapter_cfg.exists():  # LoRA 어댑터: 기반 모델 + 어댑터를 합쳐 추론 속도를 높인다
             from peft import PeftModel
             base = json.load(open(adapter_cfg, encoding="utf-8"))["base_model_name_or_path"]
             print(f"LoRA 어댑터: 기반 모델 {base} + {model_dir}", flush=True)

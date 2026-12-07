@@ -1,15 +1,18 @@
 """정답 / 베이스 모델(튜닝 전 Whisper) / 내 파인튜닝 결과, 세 가지를 나란히 보는 HTML 을 만든다.
 
-  python make_compare.py                    # large-v3 (튜닝 전) vs large_extra, test -> runs/compare_large_test.html
-  python make_compare.py --size medium
-  python make_compare.py --size small
-  python make_compare.py --size large --ft runs/large_extra        # 파인튜닝 결과 폴더를 직접 지정
-  python make_compare.py --split val
-  python make_compare.py --all              # small/medium/large x test/test_extra 6개를 한 페이지에 (runs/compare_all.html)
+  python eval_tools/make_compare.py                    # large-v3 (튜닝 전) vs large_extra, test -> runs/compare_large_test.html
+  python eval_tools/make_compare.py --size medium
+  python eval_tools/make_compare.py --size small
+  python eval_tools/make_compare.py --size large --ft runs/large_extra        # 파인튜닝 결과 폴더를 직접 지정
+  python eval_tools/make_compare.py --split val
+  python eval_tools/make_compare.py --all              # small/medium/large x test/test_extra 6개를 한 페이지에 (runs/compare_all.html)
 
 만들어진 .html 을 더블클릭하면 브라우저에서 열린다 (카테고리 필터, 검색, 정렬 가능).
 base/ft 폴더에는 preds_<split>.jsonl 이 있어야 한다.
 """
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))  # 프로젝트 루트 (train_whisper 등 핵심 모듈)
 import argparse
 import html
 import json
@@ -18,7 +21,7 @@ from pathlib import Path
 
 from eval_baseline import edit_distance, norm_for_cer
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]   # 프로젝트 루트
 
 DEFAULTS = {  # size -> (베이스 폴더, 파인튜닝 폴더)
     "small": ("results/baseline/openai__whisper-small", "runs/small_extra"),
